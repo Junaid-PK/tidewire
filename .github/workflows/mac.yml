@@ -1,10 +1,10 @@
-# Apart from ci.yml because GitHub often has no Mac runner free and then cancels the job, which would show as a failure there.
+# Runs on pull requests, or by hand from the Actions tab, and not on every push to main: GitHub often has no Mac runner free,
+# then cancels the job after 15 minutes and marks the commit as failed although no test was run.
 name: Mac
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
