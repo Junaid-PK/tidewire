@@ -1,0 +1,432 @@
+/* CURVE */
+[data-kind='curve'] {
+  .cv {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .cmp {
+    gap: 4px;
+  }
+  .cmp .btn {
+    height: 22px;
+    padding: 0 7px;
+  }
+  .cmp .soft {
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .cv-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 1fr) auto;
+    min-height: 0;
+  }
+  .gaps .cv-main {
+    grid-template-rows: minmax(180px, 1fr) auto;
+  }
+  .cv-plot {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cv-side {
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .cap {
+    padding: 6px 8px 2px;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .tick {
+    stroke: var(--rule-2);
+  }
+  .tbl th,
+  .tbl td {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .tbl th:first-child,
+  .tbl td:first-child {
+    padding-left: 10px;
+  }
+  .tbl th:last-child,
+  .tbl td:last-child {
+    padding-right: 10px;
+  }
+  .plot-bar {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .plot-bar .legend {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+  }
+  .plot-bar .grow {
+    display: none;
+  }
+  .cv.wide:not(.gaps) {
+    height: 100%;
+  }
+  .cv.wide:not(.gaps) .cv-main {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 34%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .cv.wide:not(.gaps) .cv-side {
+    overflow: auto;
+    border-left: 1px solid var(--rule);
+  }
+  .cv.wide .tbl td {
+    padding-top: 2.5px;
+    padding-bottom: 2.5px;
+  }
+  @container (max-width: 420px) {
+    .cmp .soft {
+      display: none;
+    }
+    .cmp .btn {
+      padding: 0 5px;
+    }
+  }
+}
+
+/* FX */
+[data-kind='fx'] {
+  .fx {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .scale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    font-size: 12px;
+  }
+  .steps {
+    display: inline-flex;
+  }
+  .steps i {
+    width: 12px;
+    height: 12px;
+  }
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mx-wrap {
+    overflow-x: auto;
+  }
+  .mx {
+    table-layout: fixed;
+    width: 100%;
+    min-width: calc(48px + var(--n) * 64px);
+    border-collapse: separate;
+    border-spacing: 1px;
+    font: 12px var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .mx th {
+    font: 600 12px var(--cond);
+    color: var(--text-2);
+    padding: 1px 4px;
+    text-align: right;
+  }
+  .mx thead > tr > :first-child {
+    width: 48px;
+  }
+  .mx tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    text-align: left;
+    padding-left: 9px;
+    white-space: nowrap;
+  }
+  .corner {
+    font: 12px var(--cond);
+    text-align: left;
+    padding-left: 9px;
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+  }
+  .mx tbody td {
+    height: 21px;
+    padding: 0 4px;
+    text-align: right;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mx tbody td.self {
+    cursor: default;
+    background: var(--land);
+  }
+  .mx tbody td:focus-visible {
+    outline-offset: -2px;
+  }
+  .mx small {
+    display: none;
+    font-size: 11px;
+  }
+  .roomy .mx small {
+    display: block;
+  }
+  .roomy .mx thead th {
+    padding: 3px 8px;
+  }
+  .roomy .mx tbody td {
+    height: 34px;
+    line-height: 1.2;
+    padding-right: 8px;
+  }
+  .mx td.ref {
+    color: var(--text-2);
+  }
+  .mx td.sel {
+    box-shadow: inset 0 0 0 2px var(--text);
+    font-weight: 600;
+  }
+  .fx-low {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 0 12px;
+    border-top: 1px solid var(--rule);
+    margin-top: 4px;
+  }
+  .conv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 0 10px 10px;
+    align-content: start;
+    align-items: end;
+  }
+  .conv .lab {
+    min-width: 0;
+  }
+  .conv .field {
+    width: 100%;
+  }
+  .conv .swap {
+    grid-area: 1 / 2;
+    justify-self: start;
+  }
+  .out {
+    grid-column: 1 / -1;
+    font-size: 20px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .how {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+  .fx-plot {
+    display: grid;
+    min-width: 0;
+    min-height: 190px;
+  }
+  .plot-bar {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .plot-bar .grow {
+    display: none;
+  }
+  .cap {
+    flex: 1;
+    font-size: 12px;
+    padding-top: 3px;
+  }
+  .cap b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  /* Fixed steps with text that stays readable on each: the strong steps switch to the panel colour */
+  .z {
+    background: var(--mid);
+  }
+  .u1 {
+    background: color-mix(in srgb, var(--up-fill) 17%, var(--mid));
+  }
+  .u2 {
+    background: color-mix(in srgb, var(--up-fill) 35%, var(--mid));
+  }
+  .d1 {
+    background: color-mix(in srgb, var(--down-fill) 17%, var(--mid));
+  }
+  .d2 {
+    background: color-mix(in srgb, var(--down-fill) 35%, var(--mid));
+  }
+  .u3 {
+    background: color-mix(in srgb, var(--up-fill) 80%, var(--mid));
+    color: var(--surface);
+  }
+  .d3 {
+    background: color-mix(in srgb, var(--down-fill) 80%, var(--mid));
+    color: var(--surface);
+  }
+  .u4 {
+    background: var(--up-fill);
+    color: var(--surface);
+  }
+  .d4 {
+    background: var(--down-fill);
+    color: var(--surface);
+  }
+  @container (max-width: 560px) {
+    .fx-low {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .conv {
+      padding-right: 10px;
+    }
+  }
+}
+[data-theme='day'] [data-kind='fx'] {
+  .u3 {
+    background: color-mix(in srgb, var(--up-fill) 60%, var(--mid));
+    color: var(--text);
+  }
+  .d3 {
+    background: color-mix(in srgb, var(--down-fill) 60%, var(--mid));
+    color: var(--text);
+  }
+}
+
+/* MACRO */
+[data-kind='macro'] {
+  .mc {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .mc-list {
+    overflow-x: auto;
+    min-width: 0;
+  }
+  .mc-detail {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 270px;
+    border-top: 1px solid var(--rule-2);
+  }
+  .mc-plot {
+    flex: 1;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .plot-bar {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding-top: 6px;
+  }
+  .plot-bar .grow {
+    display: none;
+  }
+  .plot-bar .btn {
+    flex: none;
+  }
+  .about {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .about b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .grp th {
+    position: static;
+    text-align: left;
+    padding: 6px 8px 2px;
+    font: 600 12px var(--cond);
+    color: var(--text-2);
+    border-bottom: 1px solid var(--rule);
+    background: none;
+  }
+  .tbl td {
+    padding-top: 2.5px;
+    padding-bottom: 2.5px;
+  }
+  .tbl td.now {
+    font-weight: 600;
+  }
+  .tbl th,
+  .tbl td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .tbl th:first-child,
+  .tbl td:first-child {
+    padding-left: 10px;
+  }
+  .tbl .on td {
+    color: var(--text);
+  }
+  .prev small {
+    font: 11px var(--cond);
+  }
+  .trend {
+    width: 90px;
+  }
+  .mc.tall {
+    height: 100%;
+  }
+  .mc.tall .mc-list {
+    flex: 1 1 0;
+    overflow: auto;
+  }
+  .mc.tall .mc-detail {
+    flex: 0 0 47%;
+    min-height: 0;
+  }
+  .mc.wide {
+    height: 100%;
+    flex-direction: row;
+  }
+  .mc.wide .mc-list {
+    flex: 0 0 600px;
+    overflow: auto;
+  }
+  .mc.wide .mc-detail {
+    border-top: 0;
+    border-left: 1px solid var(--rule-2);
+    min-height: 0;
+  }
+  @container (max-width: 480px) {
+    .prev,
+    .trend {
+      display: none;
+    }
+    .tbl th,
+    .tbl td {
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+    .tbl td:first-child {
+      white-space: normal;
+      line-height: 1.2;
+    }
+    .plot-bar {
+      flex-wrap: wrap;
+    }
+    .about {
+      flex-basis: 100%;
+    }
+  }
+}

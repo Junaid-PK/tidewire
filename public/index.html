@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tidewire</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/panels/chart.css" />
+    <link rel="stylesheet" href="/css/panels/monitor.css" />
+    <link rel="stylesheet" href="/css/panels/equity.css" />
+    <link rel="stylesheet" href="/css/panels/news.css" />
+    <link rel="stylesheet" href="/css/panels/macro.css" />
+    <link rel="stylesheet" href="/css/panels/crypto.css" />
+    <link rel="stylesheet" href="/css/panels/desk.css" />
+    <script src="/js/theme.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <h1 class="mark">
+        <svg viewBox="0 0 26 18" width="26" height="18" aria-hidden="true">
+          <path
+            d="M1 12c3 0 3-7 6-7s3 7 6 7 3-7 6-7 3 7 6 7"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path d="M1 17h24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg
+        >Tidewire
+      </h1>
+      <div id="cmd" role="search">
+        <input
+          id="cmd-in"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="cmd-list"
+          aria-autocomplete="list"
+          aria-label="Command or symbol"
+          placeholder="Type a symbol or command, for example NVDA or CHART SPX 1Y"
+        />
+        <kbd class="cmd-hint">/</kbd>
+        <ul id="cmd-list" role="listbox" aria-label="Suggestions" hidden></ul>
+      </div>
+      <div id="clocks" aria-label="Clocks"></div>
+      <button id="theme" class="btn quiet" type="button"></button>
+    </header>
+    <div id="tide"></div>
+    <main id="space" aria-label="Workspace"></main>
+    <footer id="foot">
+      <nav id="tabs" aria-label="Workspaces"></nav>
+      <span class="grow"></span><span id="hints"></span>
+    </footer>
+    <div id="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>

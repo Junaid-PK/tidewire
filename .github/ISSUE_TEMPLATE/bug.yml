@@ -1,0 +1,23 @@
+name: Something is wrong
+description: A wrong number, a broken panel or a crash
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: What did you type or open?
+      placeholder: CHART AAPL 1Y
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a wrong number, give the right one and where you checked it. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser, computer and Node version
+      placeholder: Firefox 140, Windows 11, Node 24

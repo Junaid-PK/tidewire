@@ -1,0 +1,495 @@
+/* WATCH, WORLD, HEAT, SCREEN */
+:is([data-kind='watch'], [data-kind='heat'], [data-kind='screen']) .fillbox {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+:is([data-kind='watch'], [data-kind='screen']) .scroll {
+  flex: 1;
+  min-height: 80px;
+  overflow: auto;
+}
+
+/* Watchlist. Columns: 1 symbol 2 name 3 last 4 change 5 move 6 month 7 volume 8 52 weeks 9 pre/post 10 edit */
+[data-kind='watch'] .tools {
+  display: block;
+  position: relative;
+  z-index: 5;
+  padding: 5px 8px;
+}
+[data-kind='watch'] .lists {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+[data-kind='watch'] .lists select {
+  flex: 0 1 auto;
+  max-width: 40%;
+}
+[data-kind='watch'] .adder {
+  position: relative;
+  flex: 1 1 110px;
+  min-width: 0;
+}
+[data-kind='watch'] .adder .field {
+  width: 100%;
+  max-width: 260px;
+}
+[data-kind='watch'] .manage {
+  gap: 4px;
+  margin-top: 5px;
+}
+[data-kind='watch'] .msg {
+  font-size: 12px;
+}
+[data-kind='watch'] .msg:not(:empty) {
+  margin-top: 4px;
+}
+[data-kind='watch'] .sug {
+  position: absolute;
+  z-index: 8;
+  top: 27px;
+  left: 0;
+  width: max(100%, 220px);
+  max-width: 320px;
+  max-height: 190px;
+  overflow: auto;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  background: var(--raise);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+}
+[data-kind='watch'] .sug li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+}
+[data-kind='watch'] .sug b {
+  font: 600 12px var(--mono);
+}
+[data-kind='watch'] .sug span {
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-kind='watch'] .sug small {
+  color: var(--muted);
+}
+[data-kind='watch'] .sug li:hover {
+  background: var(--land);
+}
+[data-kind='watch'] .sug li[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-kind='watch'] .sug li[aria-selected='true'] * {
+  color: inherit;
+}
+[data-kind='watch'] .tbl td {
+  padding-block: 2px;
+  line-height: 18px;
+}
+[data-kind='watch'] td svg {
+  display: inline-block;
+}
+[data-kind='watch'] td b {
+  font: 600 12.5px var(--mono);
+}
+[data-kind='watch'] td small {
+  font-size: 11px;
+}
+[data-kind='watch'] .name {
+  display: block;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+[data-kind='watch'] tr.old td {
+  color: var(--muted);
+}
+[data-kind='watch'] .pos {
+  display: inline-block;
+  position: relative;
+  width: 64px;
+  height: 9px;
+  vertical-align: middle;
+  background: linear-gradient(var(--rule-2), var(--rule-2)) center / 100% 2px no-repeat;
+}
+[data-kind='watch'] .pos i {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 9px;
+  margin-left: -1.5px;
+  background: var(--text);
+  border-radius: 1px;
+}
+[data-kind='watch'] .fl {
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px transparent;
+  animation: watch-flash 1.1s ease-out;
+}
+[data-kind='watch'] .fl.up {
+  color: inherit;
+  --f: var(--up-fill);
+}
+[data-kind='watch'] .fl.down {
+  color: inherit;
+  --f: var(--down-fill);
+}
+@keyframes watch-flash {
+  from {
+    background: color-mix(in srgb, var(--f) 32%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--f) 32%, transparent);
+  }
+}
+[data-kind='watch'] :is(th, td):nth-child(10) {
+  display: none;
+  padding-block: 0;
+}
+[data-kind='watch'] .edit :is(th, td):nth-child(10) {
+  display: table-cell;
+}
+[data-kind='watch'] td .icon {
+  display: inline-grid;
+  height: 20px;
+  font: 14px/1 var(--ui);
+  vertical-align: middle;
+}
+[data-kind='watch'] .grip {
+  cursor: grab;
+  touch-action: none;
+}
+[data-kind='watch'] .sorted .grip {
+  display: none;
+}
+@container (max-width: 860px) {
+  [data-kind='watch'] :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+@container (max-width: 700px) {
+  [data-kind='watch'] :is(th, td):nth-child(7) {
+    display: none;
+  }
+}
+@container (max-width: 625px) {
+  [data-kind='watch'] :is(th, td):nth-child(8) {
+    display: none;
+  }
+}
+@container (max-width: 535px) {
+  [data-kind='watch'] :is(th, td):nth-child(9) {
+    display: none;
+  }
+  [data-kind='watch'] .edit :is(th, td):nth-child(4) {
+    display: none;
+  }
+}
+@container (max-width: 435px) {
+  [data-kind='watch'] :is(th, td):nth-child(4) {
+    display: none;
+  }
+  [data-kind='watch'] .edit :is(th, td):nth-child(6) {
+    display: none;
+  }
+  [data-kind='watch'] .tbl :is(th, td) {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 335px) {
+  [data-kind='watch'] :is(th, td):nth-child(6) {
+    display: none;
+  }
+}
+
+/* World markets: one table per group, flowing into as many columns as fit. Columns: 1 name 2 last 3 change 4 move 5 time */
+[data-kind='world'] .board {
+  columns: 395px;
+  column-gap: 0;
+}
+[data-kind='world'] .grp {
+  break-inside: avoid;
+  padding-bottom: 5px;
+}
+[data-kind='world'] .tbl {
+  table-layout: fixed;
+}
+[data-kind='world'] .tbl th {
+  padding: 3px 5px;
+  background: var(--surface);
+}
+[data-kind='world'] .tbl th:first-child {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+}
+[data-kind='world'] .tbl td {
+  padding: 0 5px;
+  line-height: 19px;
+}
+[data-kind='world'] .tbl :is(th, td):first-child {
+  padding-left: 10px;
+}
+[data-kind='world'] .tbl :is(th, td):last-child {
+  padding-right: 10px;
+}
+[data-kind='world'] .tbl :is(th, td):nth-child(2) {
+  width: 82px;
+}
+[data-kind='world'] .tbl :is(th, td):nth-child(3) {
+  width: 66px;
+}
+[data-kind='world'] .tbl :is(th, td):nth-child(4) {
+  width: 62px;
+}
+[data-kind='world'] .tbl :is(th, td):nth-child(5) {
+  width: 90px;
+}
+[data-kind='world'] td:first-child {
+  font: 500 13.5px/19px var(--cond);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-kind='world'] td:last-child {
+  font: 12px var(--cond);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+[data-kind='world'] tr.shut td:is(:first-child, :nth-child(2), :last-child) {
+  color: var(--muted);
+}
+[data-kind='world'] .ring {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  vertical-align: 0;
+}
+@container (max-width: 400px) {
+  [data-kind='world'] .tbl :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+@container (max-width: 330px) {
+  [data-kind='world'] .tbl :is(th, td) {
+    padding-inline: 3px;
+  }
+  [data-kind='world'] .tbl :is(th, td):first-child {
+    padding-left: 8px;
+  }
+  [data-kind='world'] .tbl :is(th, td):last-child {
+    padding-right: 6px;
+  }
+  [data-kind='world'] .tbl :is(th, td):nth-child(2) {
+    width: 76px;
+  }
+  [data-kind='world'] .tbl :is(th, td):nth-child(4) {
+    width: 54px;
+  }
+  [data-kind='world'] .tbl :is(th, td):nth-child(5) {
+    width: 80px;
+  }
+}
+
+/* Heat map */
+[data-kind='heat'].panel-body {
+  overflow: hidden;
+}
+[data-kind='heat'] .tools {
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+[data-kind='heat'] .map {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+[data-kind='heat'] .sector {
+  position: absolute;
+  padding: 0 4px;
+  font: 600 12px/16px var(--cond);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-kind='heat'] .tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--surface);
+  border-radius: 0;
+  font-family: var(--mono);
+  line-height: 1.25;
+  cursor: pointer;
+}
+[data-kind='heat'] .tile b {
+  font-weight: 600;
+}
+[data-kind='heat'] .tile span {
+  font-size: 11px;
+}
+[data-kind='heat'] .tile:hover {
+  border-color: var(--text);
+  z-index: 1;
+}
+[data-kind='heat'] .tile:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+[data-kind='heat'] .scale {
+  display: flex;
+  align-items: center;
+  font: 11px var(--mono);
+  color: var(--text-2);
+}
+[data-kind='heat'] .scale i {
+  width: 16px;
+  height: 10px;
+}
+[data-kind='heat'] .scale span:first-child {
+  margin-right: 6px;
+}
+[data-kind='heat'] .scale span:last-child {
+  margin-left: 6px;
+}
+[data-kind='heat'] .facts {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1px 12px;
+}
+[data-kind='heat'] .facts span {
+  color: var(--text-2);
+}
+[data-kind='heat'] .facts b {
+  font: 600 12px var(--mono);
+  text-align: right;
+}
+[data-kind='heat'] .seg button:disabled {
+  cursor: default;
+}
+@container (max-width: 360px) {
+  [data-kind='heat'] .tools {
+    flex-wrap: nowrap;
+  }
+  [data-kind='heat'] .scale i {
+    width: 8px;
+  }
+  [data-kind='heat'] .seg button {
+    padding: 0 6px;
+  }
+}
+
+/* Screener. Columns: 1 symbol 2 name 3 sector, then figures */
+[data-kind='screen'] .tools {
+  display: block;
+  max-height: max(62%, 145px);
+  overflow: auto;
+  flex: none;
+}
+[data-kind='screen'] .tools > * + * {
+  margin-top: 5px;
+}
+[data-kind='screen'] .row {
+  gap: 6px;
+}
+[data-kind='screen'] select.field {
+  flex: 0 1 170px;
+}
+[data-kind='screen'] .row {
+  flex-wrap: nowrap;
+}
+[data-kind='screen'] .count {
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-kind='screen'] .count b {
+  color: var(--text);
+  font-weight: 600;
+}
+[data-kind='screen'] .limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 6px 14px;
+  padding: 3px 0;
+}
+[data-kind='screen'] .limit {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-2);
+  min-width: 0;
+}
+[data-kind='screen'] .limit > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-kind='screen'] .limit .field {
+  width: 0;
+  flex: 1;
+  max-width: 90px;
+}
+[data-kind='screen'] .field[aria-invalid='true'] {
+  border-color: var(--warn);
+  outline-color: var(--warn);
+}
+[data-kind='screen'] .tbl td {
+  padding-block: 2px;
+  line-height: 18px;
+}
+[data-kind='screen'] .tbl :is(th, td) {
+  padding-inline: 7px;
+}
+[data-kind='screen'] .tbl td b {
+  font: 600 12.5px var(--mono);
+}
+[data-kind='screen'] .tbl td:is(:nth-child(2), :nth-child(3)) {
+  color: var(--text-2);
+}
+[data-kind='screen'] .tbl :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+}
+[data-kind='screen'] .tbl td:first-child {
+  z-index: 1;
+  background: var(--surface);
+}
+[data-kind='screen'] .tbl th:first-child {
+  z-index: 3;
+}
+[data-kind='screen'] .tbl tr.act:hover td:first-child {
+  background: var(--raise);
+}
+[data-kind='screen'] .tbl tr.on td:first-child {
+  background: var(--water);
+}
+@container (max-width: 1060px) {
+  [data-kind='screen'] .tbl :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+@container (max-width: 860px) {
+  [data-kind='screen'] .tbl :is(th, td):nth-child(2) {
+    display: none;
+  }
+}

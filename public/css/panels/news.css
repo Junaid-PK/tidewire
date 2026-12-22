@@ -1,0 +1,301 @@
+/* News: tools stay put, the stream scrolls */
+[data-kind='news'],
+[data-kind='cal'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-kind='news'] > .notice,
+[data-kind='cal'] > .notice {
+  flex: 1;
+}
+[data-kind='news'] .tools {
+  flex-wrap: nowrap;
+}
+[data-kind='news'] .words {
+  flex: 1 1 90px;
+  max-width: 320px;
+}
+[data-kind='news'] select {
+  flex: 0 1 auto;
+  max-width: 170px;
+}
+[data-kind='news'] .say {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 2px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--rule);
+}
+[data-kind='news'] .stream {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+  position: relative;
+}
+[data-kind='news'] li:not(.day) {
+  display: grid;
+  grid-template-columns: 38px 6px 84px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: baseline;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.35;
+}
+[data-kind='news'] li:not(.day):hover {
+  background: var(--raise);
+}
+[data-kind='news'] li time {
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-kind='news'] .day {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 4px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule-2);
+  font: 600 12px/1.4 var(--cond);
+  color: var(--text-2);
+}
+[data-kind='news'] .hl {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+[data-kind='news'] a.hl:visited {
+  color: var(--text-2);
+}
+[data-kind='news'] a.hl:hover {
+  text-decoration: underline;
+}
+[data-kind='news'] .src {
+  grid-area: 1 / 3;
+  font: 12px var(--cond);
+  color: var(--muted);
+  white-space: nowrap;
+}
+[data-kind='news'] .new .hl {
+  font-weight: 600;
+}
+[data-kind='news'] .new .mark-new {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-2);
+  align-self: start;
+  margin-top: 6px;
+}
+[data-kind='news'] .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (max-width: 560px) {
+  [data-kind='news'] li:not(.day) {
+    grid-template-columns: 38px 6px minmax(0, 1fr) auto;
+  }
+  [data-kind='news'] .src {
+    grid-area: auto;
+  }
+}
+@container (max-width: 380px) {
+  [data-kind='news'] .tools {
+    flex-wrap: wrap;
+  }
+  [data-kind='news'] .words {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  [data-kind='news'] select {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+  [data-kind='news'] li:not(.day) {
+    grid-template-columns: 38px 6px minmax(0, 1fr);
+  }
+  [data-kind='news'] .src {
+    grid-column: 3;
+  }
+}
+
+/* Calendar */
+[data-kind='cal'] .week {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+[data-kind='cal'] .week:focus-visible {
+  outline-offset: -2px;
+}
+[data-kind='cal'] .lvl {
+  width: 14px;
+  height: 11px;
+  flex: none;
+}
+[data-kind='cal'] .lvl rect {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+[data-kind='cal'] .lvl rect.on {
+  fill: currentColor;
+  stroke: currentColor;
+}
+[data-kind='cal'] .lvl circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+[data-kind='cal'] .seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-kind='cal'] .seg button + button {
+  border-left: 1px solid var(--rule-2);
+}
+[data-kind='cal'] .seg button[aria-pressed='false'] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+[data-kind='cal'] .abbr {
+  display: none;
+}
+[data-kind='cal'] .next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-2);
+  background: var(--water);
+  text-align: left;
+  cursor: pointer;
+}
+[data-kind='cal'] .next:focus-visible {
+  outline-offset: -2px;
+}
+[data-kind='cal'] .next .line {
+  white-space: pre;
+}
+[data-kind='cal'] .next b {
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-kind='cal'] .next .what {
+  min-width: 0;
+  color: var(--text-2);
+}
+[data-kind='cal'] .tbl td {
+  vertical-align: baseline;
+}
+[data-kind='cal'] .tbl td:not(.ev, .fig) {
+  width: 1px;
+}
+[data-kind='cal'] .tbl .fig {
+  width: 90px;
+}
+[data-kind='cal'] .tbl .ev {
+  white-space: normal;
+}
+[data-kind='cal'] .t {
+  font-size: 12px;
+}
+[data-kind='cal'] .cur {
+  font-size: 12px;
+}
+[data-kind='cal'] .imp {
+  color: var(--text-2);
+  font: 12.5px var(--cond);
+}
+[data-kind='cal'] .imp.high {
+  color: var(--text);
+  font-weight: 600;
+}
+[data-kind='cal'] .imp span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+[data-kind='cal'] .tbl .day {
+  top: 24px;
+  z-index: 1;
+  padding: 5px 8px;
+  font: 600 12.5px var(--cond);
+  color: var(--text);
+  background: var(--surface);
+}
+[data-kind='cal'] .past td {
+  color: var(--muted);
+}
+[data-kind='cal'] .past .imp {
+  font-weight: 400;
+}
+[data-kind='cal'] .up td {
+  background: var(--water);
+  color: var(--text);
+}
+[data-kind='cal'] .up .name {
+  font-weight: 600;
+}
+[data-kind='cal'] .sub {
+  display: none;
+}
+[data-kind='cal'] .end {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+@container (max-width: 560px) {
+  [data-kind='cal'] thead,
+  [data-kind='cal'] .fig {
+    display: none;
+  }
+  [data-kind='cal'] .tbl .day {
+    top: 0;
+  }
+  [data-kind='cal'] .sub {
+    display: block;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  [data-kind='cal'] .past .sub {
+    color: var(--muted);
+  }
+  [data-kind='cal'] .tbl td {
+    padding: 4px 5px;
+  }
+  [data-kind='cal'] .tbl td:first-child {
+    padding-left: 10px;
+  }
+  [data-kind='cal'] .full {
+    display: none;
+  }
+  [data-kind='cal'] .abbr {
+    display: inline;
+  }
+  [data-kind='cal'] .seg button {
+    padding: 0 6px;
+  }
+}
+@container (max-width: 380px) {
+  [data-kind='cal'] .seg .lvl {
+    display: none;
+  }
+  [data-kind='cal'] .imp {
+    white-space: nowrap;
+  }
+}

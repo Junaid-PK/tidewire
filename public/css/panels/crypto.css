@@ -1,0 +1,409 @@
+/* Coins */
+[data-kind='coins'],
+[data-kind='book'],
+[data-kind='options'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-kind='coins'] .sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--rule);
+}
+[data-kind='coins'] .sum b {
+  color: var(--text);
+  font-weight: 600;
+}
+[data-kind='coins'] .scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+[data-kind='coins'] .tbl .name {
+  display: block;
+  max-width: 17ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-kind='coins'] .tbl td:nth-child(2) {
+  font-weight: 600;
+}
+[data-kind='coins'] .tbl tr.off {
+  cursor: default;
+}
+[data-kind='coins'] .tbl tr.off td:nth-child(2) {
+  font-weight: 400;
+  color: var(--text-2);
+}
+[data-kind='coins'] .tbl td {
+  padding-block: 2px;
+}
+@container (max-width: 860px) {
+  [data-kind='coins'] .tbl :is(th, td) {
+    padding-inline: 5px;
+  }
+  [data-kind='coins'] .tbl .name {
+    max-width: 12ch;
+  }
+}
+@container (max-width: 700px) {
+  [data-kind='coins'] .tbl :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+@container (max-width: 520px) {
+  [data-kind='coins'] .tbl .sy {
+    display: block;
+    max-width: 7ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-kind='coins'] .tbl :is(th, td):nth-child(1) {
+    display: none;
+  }
+}
+
+/* Order book */
+[data-kind='book'] .bk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+[data-kind='book'] .tools {
+  flex-wrap: nowrap;
+  padding-block: 4px;
+}
+[data-kind='book'] .grp {
+  font-size: 12px;
+  white-space: nowrap;
+}
+[data-kind='book'] .panes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+[data-kind='book'] .pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-kind='book'] .old .panes {
+  opacity: 0.5;
+}
+[data-kind='book'] .lv {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(var(--pc), 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  height: 18px;
+  line-height: 18px;
+  padding: 0 10px;
+  flex: none;
+}
+[data-kind='book'] .lv > span {
+  text-align: right;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-kind='book'] .lv > :is(span:first-child, i + span) {
+  text-align: left;
+}
+[data-kind='book'] .lv i {
+  position: absolute;
+  inset: 1px 0;
+  transform-origin: right;
+  opacity: 0.2;
+}
+[data-kind='book'] .hd {
+  height: 22px;
+  line-height: 22px;
+  font: 500 12px/22px var(--cond);
+  color: var(--text-2);
+  border-bottom: 1px solid var(--rule);
+}
+[data-kind='book'] .asks i {
+  background: var(--down-fill);
+}
+[data-kind='book'] .bids i {
+  background: var(--up-fill);
+}
+[data-kind='book'] .asks i + span {
+  color: var(--down);
+}
+[data-kind='book'] .bids i + span {
+  color: var(--up);
+}
+[data-kind='book'] .side {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-kind='book'] .asks {
+  justify-content: flex-end;
+}
+[data-kind='book'] .mid {
+  flex: none;
+  min-height: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding: 0 10px;
+  border-block: 1px solid var(--rule);
+  font: 12px var(--ui);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+[data-kind='book'] .mid b {
+  font: 600 12px var(--mono);
+  color: var(--text);
+}
+[data-kind='book'] .mid span:first-child b {
+  font-size: 14px;
+}
+[data-kind='book'] .tape .lv {
+  grid-template-columns: 60px 31px minmax(var(--pc), 1fr) minmax(0, 1fr);
+  gap: 4px;
+  padding: 0 8px;
+}
+[data-kind='book'] .tape .lv > span:nth-child(2) {
+  text-align: left;
+}
+[data-kind='book'] .rows {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+[data-kind='book'] .rows:focus-visible,
+[data-kind='book'] .stage:focus-visible {
+  outline-offset: -2px;
+}
+[data-kind='book'] .gap {
+  padding: 2px 10px;
+  font: 12px var(--ui);
+  color: var(--warn);
+  border-block: 1px solid var(--rule);
+}
+[data-kind='book'] .dsum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 3px 10px 0;
+  font: 12px/18px var(--ui);
+  color: var(--text-2);
+  height: 21px;
+  overflow: hidden;
+  flex: none;
+}
+[data-kind='book'] .dsum b {
+  font: 600 12px var(--mono);
+  color: var(--text);
+}
+[data-kind='book'] .dsum b.up {
+  color: var(--up);
+}
+[data-kind='book'] .dsum b.down {
+  color: var(--down);
+}
+[data-kind='book'] .stage {
+  flex: 1;
+  min-height: 0;
+  margin: 0 4px 2px 8px;
+  overflow: hidden;
+}
+[data-kind='book'] .stage svg {
+  display: block;
+}
+[data-kind='book'] .one .pane {
+  display: none;
+}
+[data-kind='book'] .one.v-book .ladder,
+[data-kind='book'] .one.v-trades .tape,
+[data-kind='book'] .one.v-depth .curve {
+  display: flex;
+}
+[data-kind='book'] .two .panes {
+  grid-template-columns: 1fr 1.08fr;
+}
+[data-kind='book'] .two.v-trades .curve,
+[data-kind='book'] .two.v-depth .tape {
+  display: none;
+}
+[data-kind='book'] .all.tall .panes {
+  grid-template: minmax(0, 1fr) 170px / 1fr 1.08fr;
+}
+[data-kind='book'] .all.tall .curve {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--rule);
+}
+[data-kind='book'] .all.wide .panes {
+  grid-template-columns: minmax(280px, 1fr) minmax(260px, 0.9fr) minmax(0, 1.5fr);
+}
+[data-kind='book'] .pane + .pane {
+  border-left: 1px solid var(--rule);
+}
+[data-kind='book'] .all.tall .curve {
+  border-left: 0;
+}
+
+/* Options */
+[data-kind='options'] .chips {
+  display: flex;
+  gap: 4px;
+  padding: 5px 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule);
+  flex: none;
+}
+[data-kind='options'] .chips .btn {
+  flex: none;
+  height: 22px;
+  padding: 0 7px;
+}
+[data-kind='options'] .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 16px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--rule);
+  flex: none;
+}
+[data-kind='options'] .facts:empty {
+  display: none;
+}
+[data-kind='options'] .facts b {
+  font: 600 12px var(--mono);
+  color: var(--text);
+}
+[data-kind='options'] .facts .key i {
+  height: 10px;
+}
+[data-kind='options'] .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  background: var(--water);
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+}
+[data-kind='options'] .stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+[data-kind='options'] .stage:focus-visible {
+  outline-offset: -2px;
+}
+[data-kind='options'] .chain {
+  overflow: auto;
+}
+[data-kind='options'] .chain :is(th, td) {
+  padding: 2px 6px;
+  font-size: 12px;
+  height: 21px;
+}
+[data-kind='options'] .chain thead tr:nth-child(2) th {
+  top: 21px;
+}
+[data-kind='options'] .chain thead tr:first-child :is(th, td) {
+  position: sticky;
+  top: 0;
+  border-bottom: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+[data-kind='options'] .chain .k {
+  position: sticky;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  min-width: 62px;
+  text-align: center;
+  background: var(--land);
+  color: var(--text);
+}
+[data-kind='options'] .chain tbody .k {
+  top: auto;
+  font: 600 12px/1.4 var(--mono);
+  border-bottom: 1px solid var(--rule);
+}
+[data-kind='options'] .chain thead .k {
+  z-index: 3;
+}
+[data-kind='options'] .chain .atm :is(td, .k) {
+  background: var(--water);
+}
+[data-kind='options'] .chain tbody tr:hover td {
+  background: var(--raise);
+}
+[data-kind='options'] .oi {
+  display: flex;
+  flex-direction: column;
+}
+[data-kind='options'] .bars-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+[data-kind='options'] .bars-stage svg {
+  display: block;
+}
+[data-kind='options'] .base {
+  stroke: var(--rule-2);
+  shape-rendering: crispEdges;
+}
+[data-kind='options'] .lit {
+  fill: var(--text);
+  opacity: 0.08;
+}
+[data-kind='options'] .how {
+  padding: 3px 10px 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  flex: none;
+}
+[data-kind='options'] .how b {
+  font-weight: 600;
+}
+@container (max-width: 520px) {
+  [data-kind='options'] .how {
+    display: none;
+  }
+  [data-kind='options'] .tools {
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  [data-kind='options'] .tools .seg button {
+    padding: 0 6px;
+  }
+  [data-kind='options'] .facts {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  [data-kind='options'] .facts.note {
+    display: none;
+  }
+}

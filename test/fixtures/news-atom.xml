@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<a:feed xmlns:a="http://www.w3.org/2005/Atom">
+  <a:title>Test Atom</a:title>
+  <a:entry>
+    <a:source><a:title>Not this one</a:title><a:link href="https://example.org/source"/></a:source>
+    <a:title type="html">Lantern Bank &lt;b&gt;holds&lt;/b&gt; its dividend</a:title>
+    <a:link rel="self" href="https://example.org/self"/><a:link rel="alternate" href='https://example.org/story?x=1&amp;y=2'/>
+    <a:updated>2026-12-22T08:00:00Z</a:updated><a:published>2026-12-21T23:15:30.250Z</a:published>
+    <a:summary>SECRET BODY TEXT</a:summary>
+  </a:entry>
+</a:feed>

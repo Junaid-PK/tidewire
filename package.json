@@ -1,0 +1,30 @@
+{
+  "name": "tidewire",
+  "version": "0.1.0",
+  "description": "Free, open-source market terminal that runs on your own computer",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test --test-concurrency=8 test/*.test.js",
+    "format": "npx --yes prettier@3.10.2 --write .",
+    "format:check": "npx --yes prettier@3.10.2 --check ."
+  },
+  "license": "MIT",
+  "author": "Junaid-PK",
+  "homepage": "https://github.com/Junaid-PK/tidewire#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Junaid-PK/tidewire.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Junaid-PK/tidewire/issues"
+  },
+  "bin": {
+    "tidewire": "server/index.js"
+  }
+}

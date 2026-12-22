@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made-up headlines for tests <item><title>commented out</title></item> -->
+<!DOCTYPE rss [ <!ENTITY boom "never expanded"> ]>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Test channel</title><link>https://example.com/</link>
+  <atom:link href="https://example.com/feed" rel="self"/>
+  <item>
+    <media:group><media:title>Wrong title</media:title><title>Also wrong</title></media:group>
+    <title><![CDATA[Harbour Tea & Co lifts outlook &#8216;again&#8217;]]></title>
+    <description><![CDATA[<img src="x.png"> SECRET BODY TEXT]]></description>
+    <link>https://example.com/a?mod=rss&amp;id=1</link>
+    <pubDate>Tue, 22 Dec 2026 10:12 GMT</pubDate>
+  </item>
+  <item><title>Shell &amp;amp; Sons &#x2014; caf&eacute; sales rise 3&#37; &boom;</title><link><![CDATA[https://example.com/b]]></link><pubDate><![CDATA[Mon, 21 Dec 2026 18:00:00 -0500]]></pubDate></item>
+  <item><title>Only a permalink</title><guid>https://example.com/c</guid><dc:date>2026-12-20T09:30:00+01:00</dc:date></item>
+  <item><title>Bad link is dropped</title><link>javascript:alert(1)</link><pubDate>Mon, 21 Dec 2026 18:00:00 GMT</pubDate></item>
+  <item><title>  </title><link>https://example.com/no-title</link></item>
+  <item><title>No date at all</title><link>https://example.com/d</link></item>
+  <item><title>Date from a broken clock</title><link>https://example.com/e</link><pubDate>Fri, 01 Jan 2038 00:00:00 GMT</pubDate></item>
+  <item><title>Unclosed at the end</title><link>https://example.com/f</link><pubDate>Sun, 20 Dec 2026 07:00:00 Z</pubDate>

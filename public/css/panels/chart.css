@@ -1,0 +1,348 @@
+[data-kind='chart'] .ch {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+[data-kind='chart'] .tools {
+  flex-wrap: nowrap;
+  padding: 4px 8px;
+}
+[data-kind='chart'] .tools > * {
+  flex: none;
+}
+[data-kind='chart'] .tools > .grow {
+  flex: 1 1 0;
+}
+[data-kind='chart'] .ch-wide {
+  display: inline-flex;
+  gap: 2px;
+}
+[data-kind='chart'] .ch-narrow {
+  display: none;
+}
+[data-kind='chart'] .seg.ch-wide {
+  gap: 0;
+}
+[data-kind='chart'] .seg.ch-wide button {
+  padding: 0 6px;
+}
+[data-kind='chart'] .ch-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 18px;
+  padding: 5px 10px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 12px;
+}
+[data-kind='chart'] .ch-quote {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 20px;
+  overflow: hidden;
+}
+[data-kind='chart'] .ch-quote > b {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 20px;
+}
+[data-kind='chart'] .ch-ohlc {
+  display: flex;
+  gap: 10px;
+  min-height: 17px;
+  overflow: hidden;
+}
+[data-kind='chart'] .ch-ohlc .muted {
+  margin-right: 4px;
+}
+[data-kind='chart'] .ch-legend {
+  padding: 0 10px 3px;
+  gap: 2px 14px;
+  flex: none;
+}
+[data-kind='chart'] .ch-legend .num {
+  color: var(--text);
+  font-size: 11px;
+}
+[data-kind='chart'] .ch-sw {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid;
+  border-radius: 0;
+  background: none;
+}
+[data-kind='chart'] .ch-sw.dash {
+  border-top-style: dashed;
+}
+[data-kind='chart'] .ch-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+[data-kind='chart'] .ch-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-kind='chart'] .ch-stage:focus-visible {
+  outline-offset: -2px;
+}
+[data-kind='chart'] .ch-stage.drag {
+  cursor: grabbing;
+}
+[data-kind='chart'] .ch-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* A quick answer never dims: the delay hides anything that arrives within a fifth of a second. */
+[data-kind='chart'] .ch-stage.wait {
+  pointer-events: none;
+}
+[data-kind='chart'] .ch-stage.wait canvas {
+  opacity: 0.12;
+  transition: opacity 0.12s 0.2s;
+}
+[data-kind='chart'] .ch-stage.wait::after {
+  content: attr(data-wait);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  animation: ch-in 0s 0.3s both;
+}
+@keyframes ch-in {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+[data-kind='chart'] .ch-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-2);
+  background: var(--surface);
+}
+[data-kind='chart'] .ch-msg p {
+  max-width: 44ch;
+}
+[data-kind='chart'] .ch-msg .row {
+  justify-content: center;
+}
+[data-kind='chart'] .ch-table {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+[data-kind='chart'] .ch-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-kind='chart'] .ch-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 260px;
+  padding: 8px 10px;
+  overflow: auto;
+  background: var(--raise);
+  color: var(--text);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  font-size: 12px;
+}
+[data-kind='chart'] .ch-menu p {
+  padding: 4px 0 2px;
+}
+[data-kind='chart'] .ch-menu hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 4px 0;
+}
+[data-kind='chart'] .ch-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+[data-kind='chart'] .ch-pick input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+[data-kind='chart'] .ch-pick:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+@container (max-width: 1000px) {
+  [data-kind='chart'] .ch-head {
+    flex-direction: column;
+  }
+}
+@container (max-width: 680px) {
+  [data-kind='chart'] .ch-wide {
+    display: none;
+  }
+  [data-kind='chart'] .ch-narrow {
+    display: inline-flex;
+  }
+  [data-kind='chart'] .ch-menu .ch-narrow {
+    padding-bottom: 8px;
+  }
+}
+@container (max-width: 460px) {
+  [data-kind='chart'] .ch-ext {
+    display: none;
+  }
+  [data-kind='chart'] .ch-quote {
+    gap: 10px;
+  }
+  [data-kind='chart'] .ch-quote > b {
+    font-size: 15px;
+  }
+  [data-kind='chart'] .ch-abs {
+    display: none;
+  }
+  [data-kind='chart'] .ch-ohlc {
+    gap: 7px;
+    font-size: 11px;
+  }
+}
+.ch-low[data-kind='chart'] .tools {
+  padding: 2px 6px;
+}
+.ch-low[data-kind='chart'] .ch-head {
+  padding: 2px 8px 0;
+}
+.ch-low[data-kind='chart'] .ch-legend {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ch-low[data-kind='chart'] .ch-head:not(.reading) .ch-ohlc,
+.ch-low[data-kind='chart'] .ch-head.reading .ch-quote {
+  display: none;
+}
+.ch-low[data-kind='chart'] .ch-ohlc {
+  min-height: 20px;
+  align-items: baseline;
+} /* one line: the quote, or the bar being read */
+
+[data-kind='compare'] .cmp {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+[data-kind='compare'] .cmp-chips {
+  gap: 4px;
+}
+[data-kind='compare'] .cmp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 2px 0 8px;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  font-size: 12px;
+}
+[data-kind='compare'] .cmp-chip i {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}
+[data-kind='compare'] .cmp-chip.bad {
+  color: var(--muted);
+  border-style: dashed;
+}
+[data-kind='compare'] .cmp-chip.bad i {
+  visibility: hidden;
+}
+[data-kind='compare'] .cmp-x {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+[data-kind='compare'] .cmp-x:hover {
+  background: var(--land);
+  color: var(--text);
+}
+[data-kind='compare'] .cmp-warn {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--warn);
+}
+[data-kind='compare'] .cmp-warn .btn {
+  margin-left: 6px;
+  color: var(--text);
+}
+[data-kind='compare'] .cmp-msg {
+  flex: 1;
+  height: auto;
+}
+[data-kind='compare'] .cmp-plot {
+  flex: 1 1 0;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+}
+[data-kind='compare'] .cmp-plot .plot {
+  flex: 1;
+}
+/* The chips above already name the colours, so the plot's bar carries the note instead of a second legend. */
+[data-kind='compare'] .plot-bar {
+  flex-wrap: nowrap;
+}
+[data-kind='compare'] .plot-bar :is(.legend, .grow) {
+  display: none;
+}
+[data-kind='compare'] .cmp-note {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+[data-kind='compare'] .tools .field {
+  width: 96px;
+}
+[data-kind='compare'] .cmp-table {
+  overflow-x: auto;
+  border-top: 1px solid var(--rule);
+}
+[data-kind='compare'] .cmp-name {
+  margin-left: 4px;
+  font-size: 12px;
+}
+[data-kind='compare'] .cmp-how {
+  padding: 6px 8px 8px;
+  font-size: 11.5px;
+}
+@container (max-width: 620px) {
+  [data-kind='compare'] .cmp-name {
+    display: none;
+  }
+}
