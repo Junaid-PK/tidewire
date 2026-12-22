@@ -365,3 +365,21 @@ test('daily move alerts work both ways and ignore quotes without a percent', () 
   assert.deepEqual(run(r, { last: 10, changePct: 1 }, { last: 9, changePct: -3.2 }).fires, [9]);
   assert.deepEqual(run(r, { last: 5, changePct: null }).rule, r);
 });
+test('a price source that does not answer is not a holding without a price', () => {
+  const q = new Map([
+    ['AAA', { error: 'quote.cnbc.com did not answer within 12s', retry: true }],
+    ['BBB', { error: 'No quote for this symbol' }],
+    ['SAP-DE', { last: 200, change: 1, currency: 'EUR' }],
+    ['EURUSD', { error: 'Could not reach quote.cnbc.com', retry: true }],
+  ]);
+  const { rows, totals } = P.valueHoldings(
+    ['AAA', 'BBB', 'SAP-DE'].map((symbol) => ({ symbol, qty: 1, cost: 1, ccy: null })),
+    q,
+  );
+  assert.deepEqual(
+    rows.map((r) => !!r.waiting),
+    [true, false, true],
+  );
+  assert.equal(totals.waiting, 2);
+  assert.equal(totals.missing, 1);
+});

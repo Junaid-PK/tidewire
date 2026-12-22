@@ -160,6 +160,13 @@ export function mountTide(host) {
     draw();
   });
   new ResizeObserver(draw).observe(host);
-  setInterval(draw, 30e3);
-  draw();
+  // redrawn as the minute turns, and soon after the computer wakes
+  let minute = null;
+  const tick = () => {
+    const m = Math.floor(Date.now() / 6e4);
+    if (m !== minute) draw();
+    minute = m;
+  };
+  setInterval(tick, 5e3);
+  tick();
 }

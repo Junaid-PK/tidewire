@@ -57,7 +57,7 @@ export function valueHoldings(holdings, quotes) {
         error: null,
       };
     if (!q) return { ...base, pending: true };
-    if (q.error) return { ...base, error: q.error };
+    if (q.error) return { ...base, error: q.error, waiting: !!q.retry };
     if (q.unit === 'yield') return { ...base, error: `${h.symbol} ${YIELD_ONLY}` };
     const ccy = quoteCurrency(q),
       fx = toUsd(ccy, quotes);
@@ -66,7 +66,9 @@ export function valueHoldings(holdings, quotes) {
     if (fx == null)
       return {
         ...base,
-        ...(quotes.has(fxSymbol(ccy)) ? { error: `No ${ccy} rate to convert with` } : { pending: true }),
+        ...(quotes.has(fxSymbol(ccy))
+          ? { error: `No ${ccy} rate to convert with`, waiting: !!quotes.get(fxSymbol(ccy)).retry }
+          : { pending: true }),
       };
     const cfx = toUsd(h.ccy ?? ccy, quotes),
       value = h.qty * q.last * fx,
@@ -100,7 +102,8 @@ export function valueHoldings(holdings, quotes) {
       dayPct: dayBase ? (day / dayBase) * 100 : null,
       gain,
       gainPct: costBase ? (gain / costBase) * 100 : null,
-      missing: rows.filter((r) => r.value == null && !r.pending).length,
+      missing: rows.filter((r) => r.value == null && !r.pending && !r.waiting).length,
+      waiting: rows.filter((r) => r.waiting).length,
       valued: rows.filter((r) => r.value != null).length,
     },
   };

@@ -321,7 +321,11 @@ export default {
           title: 'Latest regular-session price',
           render: (r) =>
             r.error
-              ? h('span', { class: 'bad', title: r.error }, r.q?.unit === 'yield' ? 'Yield only' : 'No price')
+              ? h(
+                  'span',
+                  { class: 'bad', title: r.error },
+                  r.q?.unit === 'yield' ? 'Yield only' : r.waiting ? 'No answer' : 'No price',
+                )
               : r.q
                 ? fmt.price(r.q.last, r.q.type) + unit(r.quoteCcy)
                 : fmt.DASH,
@@ -483,6 +487,13 @@ export default {
         .filter((x) => x[1]);
       fill(
         notes,
+        t.waiting
+          ? h(
+              'p',
+              { class: 'bad' },
+              `The price source is not answering for ${t.waiting === 1 ? 'one holding' : `${t.waiting} holdings`}. ${t.waiting === 1 ? 'It is' : 'They are'} left out of the totals until it does.`,
+            )
+          : null,
         t.missing
           ? h(
               'p',
@@ -801,7 +812,10 @@ export default {
       wanted(),
       (m) => {
         down = null;
-        for (const [k, q] of m) quotes.set(k, q);
+        for (const [k, q] of m) {
+          const was = quotes.get(k);
+          quotes.set(k, q.retry && was && !was.error ? { ...was, stale: true } : q);
+        }
         follow();
         if (!holdings.length) return;
         if (view === 'analysis') analyse();

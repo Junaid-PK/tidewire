@@ -551,6 +551,7 @@ export default {
     // ---------- text around the plot ----------
     const P = (v) => (Number.isFinite(v) ? fmt.fixed(v, S.m?.d ?? 2) + (S.m?.type === 'bond' ? '%' : '') : fmt.DASH);
     const F = (b, k) => (b.no?.includes(k) ? fmt.DASH : P(b[k]));
+    const vol = (b, f = V) => (b.no?.includes('v') ? fmt.DASH : f(b.v));
     const V = (v) => fmt.big(v, v < 1e3 ? 0 : 2);
     function when(b, m = S.m) {
       if (m.intraday) return `${fmt.date(b.t, { short: true })} ${fmt.time(b.t)}`;
@@ -649,7 +650,7 @@ export default {
         cell('H', F(b, 'h')),
         cell('L', F(b, 'l')),
         cell('C', P(b.c)),
-        m.hasVol ? cell('Vol', V(b.v)) : null,
+        m.hasVol ? cell('Vol', vol(b)) : null,
       );
       const lines = m.studies.filter((st) => !st.strip);
       legend.hidden = !lines.length || S.asTable;
@@ -726,7 +727,7 @@ export default {
             c('h', 'High'),
             c('l', 'Low'),
             c('c', 'Close'),
-            { key: 'v', label: 'Volume', render: (b) => (S.m.hasVol ? fmt.int(b.v) : fmt.DASH) },
+            { key: 'v', label: 'Volume', render: (b) => (S.m.hasVol ? vol(b, fmt.int) : fmt.DASH) },
           ],
         });
         tableEl.append(grid.el);
@@ -748,7 +749,7 @@ export default {
             iso(b.t),
             ...['o', 'h', 'l'].map((k) => (b.no?.includes(k) ? '' : b[k])),
             b.c,
-            m.hasVol ? b.v : '',
+            m.hasVol && !b.no?.includes('v') ? b.v : '',
           ]),
       ];
       try {
@@ -1279,7 +1280,7 @@ export default {
         const v = (j) => s.st?.v[j][i],
           label =
             s.id === 'vol'
-              ? `Volume ${V(k.v)}${s.over ? ', tallest bars cut off' : ''}`
+              ? `Volume ${vol(k)}${s.over ? ', tallest bars cut off' : ''}`
               : s.id === 'rsi'
                 ? `RSI 14  ${fmt.fixed(v(0), 1)}`
                 : `MACD ${D(v(0))}  signal ${D(v(1))}  difference ${D(v(2))}`;
@@ -1431,7 +1432,7 @@ export default {
         point({ i: to, y: null });
         redraw();
         const k = m.bars[to];
-        say.textContent = `${when(k)}: close ${P(k.c)}, open ${F(k, 'o')}, high ${F(k, 'h')}, low ${F(k, 'l')}${m.hasVol ? `, volume ${V(k.v)}` : ''}`;
+        say.textContent = `${when(k)}: close ${P(k.c)}, open ${F(k, 'o')}, high ${F(k, 'h')}, low ${F(k, 'l')}${m.hasVol ? `, volume ${vol(k)}` : ''}`;
       } else if (e.key === '+' || e.key === '=') zoom(0.8, at == null ? null : S.geo?.X(at));
       else if (e.key === '-') zoom(1.25, at == null ? null : S.geo?.X(at));
       else if (e.key === '0') {

@@ -178,6 +178,7 @@ function fold(p, b) {
   p.v += b.v;
   const no = ['h', 'l'].filter((k) => b.no?.includes(k) && !p.no?.includes(k)).join('');
   if (no) p.no = (p.no ?? '') + no;
+  if (p.no?.includes('v') && !b.no?.includes('v')) p.no = p.no.replace('v', '');
 }
 /** Drop the feed's heartbeat bars (flat, repeating the last price, almost no volume, outside trading) and count a bar that straddles the open as regular hours. */
 export function clean(bars, step) {
@@ -251,7 +252,7 @@ export function group(bars, size) {
   }
   return out;
 }
-/** Intraday bars with a newer trade { price, t, x } applied: moves the last bar, or opens the next one */
+/** Intraday bars with a newer trade { price, t, x } applied: moves the last bar, or opens the next one, whose volume is not known yet */
 export function withTrade(bars, trade, step) {
   const last = bars.at(-1);
   if (!last || !trade || !fin(trade.price) || !(trade.t >= last.t) || trade.t - last.t > 30 * MIN) return bars;
@@ -260,7 +261,16 @@ export function withTrade(bars, trade, step) {
     return [...bars.slice(0, -1), { ...last, c, h: Math.max(last.h, c), l: Math.min(last.l, c) }];
   return [
     ...bars,
-    { t: last.t + Math.floor((trade.t - last.t) / step) * step, o: c, h: c, l: c, c, v: 0, ...(x ? { x: 1 } : {}) },
+    {
+      t: last.t + Math.floor((trade.t - last.t) / step) * step,
+      o: c,
+      h: c,
+      l: c,
+      c,
+      v: 0,
+      no: 'v',
+      ...(x ? { x: 1 } : {}),
+    },
   ];
 }
 const near = (a, b) => fin(a) && fin(b) && Math.abs(a - b) <= Math.abs(b) * 1e-7;

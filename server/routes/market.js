@@ -98,7 +98,22 @@ function isoDate(s) {
   return m ? `20${m[3]}-${m[1]}-${m[2]}` : null;
 }
 
+/** Each symbol's last good raw quote, whichever request brought it. A failed request then costs a symbol its freshness, not its price. */
+const kept = new Map(),
+  KEEP_MS = 15 * 60e3;
 async function cnbcQuotes(rs) {
+  try {
+    return await freshQuotes(rs);
+  } catch (e) {
+    const old = rs.map((r) => {
+      const k = kept.get(r.feed);
+      return k && Date.now() - k.at < KEEP_MS ? { ...normalizeQuote(k.q, r), stale: true } : null;
+    });
+    if (!old.some(Boolean)) throw e;
+    return old.map((q, i) => q ?? { symbol: rs[i].symbol, feed: rs[i].feed, error: e.message, retry: true });
+  }
+}
+async function freshQuotes(rs) {
   const key = rs
     .map((r) => r.feed)
     .sort()
@@ -112,8 +127,13 @@ async function cnbcQuotes(rs) {
       const list = j?.FormattedQuoteResult?.FormattedQuote;
       return Array.isArray(list) ? list : list ? [list] : [];
     },
-    { staleMs: 15 * 60e3 },
+    { staleMs: KEEP_MS },
   );
+  if (!c.stale) {
+    for (const q of c.value)
+      if (q.code === 0 || q.code === '0') kept.set(String(q.symbol).toUpperCase(), { q, at: c.at });
+    if (kept.size > 3000) for (const [k, x] of kept) if (Date.now() - x.at > KEEP_MS) kept.delete(k);
+  }
   const by = new Map(c.value.map((q) => [String(q.symbol).toUpperCase(), q]));
   return rs.map((r) => {
     const q = by.get(r.feed);
@@ -214,7 +234,10 @@ export async function getQuotes(symbols) {
     out[i] = {
       symbol: rs[i].symbol,
       feed: rs[i].feed,
-      error: e?.status === 404 ? 'No quote for this symbol' : (e?.message ?? 'Unavailable'),
+      // retry: the source did not answer, which says nothing about the symbol
+      ...(e?.status === 404
+        ? { error: 'No quote for this symbol' }
+        : { error: e?.message ?? 'Unavailable', retry: true }),
     };
   };
   await Promise.all([
@@ -315,6 +338,12 @@ const INDEX_HOURS = {
   '.FTSE': [800, 1630, 'Europe/London'],
   '.N225': [900, 1530, 'Asia/Tokyo'],
 };
+// The feed has Sao Paulo opening at 11:00, which cost it the first hour
+const EXCHANGE_HOURS = { SAO: [1000, 1800, 'America/Sao_Paulo'] };
+/** Minutes to take off intraday times. For these exchanges the feed stamps each bar when its delayed price arrives, not when it traded:
+ *  Toronto's first bar reads 09:45 and Tokyo's last 15:45. Indian shares are late too, but the Nifty index is not. */
+const lateBy = (exchange, feed) =>
+  exchange === 'NSI' && feed.startsWith('.') ? 0 : ({ TOR: 15, SAO: 15, TYO: 15, NSI: 15, KSC: 20 }[exchange] ?? 0);
 const clocks = new Map();
 /** Wall clock at an exchange: { day: 20261222, hm: 930 } */
 function wall(ms, zone, offset) {
@@ -356,15 +385,17 @@ export function normalizeBars(barData, range, feed = '') {
   let open = ex?.exchangeOpenTime ? hm(ex.exchangeOpenTime) : null,
     close = ex?.exchangeCloseTime ? hm(ex.exchangeCloseTime) : null,
     zone = ZONES[ex?.timeZone];
-  if (INDEX_HOURS[feed]) [open, close, zone] = INDEX_HOURS[feed];
+  const fixed = INDEX_HOURS[feed] ?? EXCHANGE_HOURS[ex?.display];
+  if (fixed) [open, close, zone] = fixed;
   const sessions = open != null && close != null && open < close;
   const seen = new Set(),
+    late = lateBy(ex?.display, feed) * 60e3,
     bars = [];
   for (const b of barData?.priceBars ?? []) {
     const c = num(b.close);
     if (c == null) continue;
     const s = String(b.tradeTime);
-    const t = intraday ? b.tradeTimeinMills : Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+    const t = intraday ? b.tradeTimeinMills - late : Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
     if (seen.has(t)) continue;
     seen.add(t);
     const bar = { t, o: num(b.open) ?? c, h: num(b.high) ?? c, l: num(b.low) ?? c, c, v: b.volume || 0 };
@@ -474,6 +505,28 @@ export async function firstBars(files, range, feed, get) {
   if (trouble) throw trouble;
   return null;
 }
+/** Daily bars with any later days from a second series added. Left alone when the two disagree on a shared day, as after a split. */
+export function addDays(bars, more) {
+  const last = bars.at(-1),
+    same = more?.find((b) => b.t === last?.t);
+  if (!same || Math.abs(same.c / last.c - 1) > 0.005) return bars;
+  return [...bars, ...more.filter((b) => b.t > last.t)];
+}
+const newest = new Map(); // feed -> the last days of its last up-to-date series
+/** The three-year file is a session behind while a market is open. The one-month file is not, and nor is what an earlier request brought.
+ *  behind: neither helped, so ask again soon. */
+export async function catchUp(got, feed, loadMonth) {
+  if (got?.file === '1Y') newest.set(feed, got.bars.slice(-5));
+  if (got?.file !== '6M') return got;
+  const month = await loadMonth().then(
+    (m) => m?.bars,
+    () => null,
+  );
+  if (month) newest.set(feed, month.slice(-5));
+  if (newest.size > 500) newest.delete(newest.keys().next().value);
+  const more = month ?? newest.get(feed);
+  return { ...got, bars: addDays(got.bars, more), behind: !more };
+}
 export async function getHistory(symbol, range = '1Y') {
   const r = resolve(symbol);
   range = String(range).toUpperCase();
@@ -489,22 +542,28 @@ export async function getHistory(symbol, range = '1Y') {
     ({ bars, interval } = c.value);
   } else {
     const fr = FEED_RANGE[range];
-    c = await cached(`h:${r.feed}:${fr}`, ttl, async () => {
-      const got = await firstBars(FALLBACK[fr] ?? [fr], fr, r.feed, (x) =>
-        getJSON(`https://ts-api.cnbc.com/harmony/app/charts/${x}.json?symbol=${encodeURIComponent(r.feed)}`, {
-          timeout: 20000,
-        }),
-      );
-      if (!got)
-        throw new ApiError(
-          404,
-          intraday
-            ? `The source has no intraday prices for ${r.symbol}. Try 1M or longer.`
-            : `No price history for ${r.symbol}`,
-          'notfound',
+    c = await cached(
+      `h:${r.feed}:${fr}`,
+      (v) => (v.behind ? 60e3 : ttl),
+      async () => {
+        const load = (x) =>
+          getJSON(`https://ts-api.cnbc.com/harmony/app/charts/${x}.json?symbol=${encodeURIComponent(r.feed)}`, {
+            timeout: 20000,
+          });
+        const got = await catchUp(await firstBars(FALLBACK[fr] ?? [fr], fr, r.feed, load), r.feed, () =>
+          firstBars(['1M'], fr, r.feed, load),
         );
-      return got;
-    });
+        if (!got)
+          throw new ApiError(
+            404,
+            intraday
+              ? `The source has no intraday prices for ${r.symbol}. Try 1M or longer.`
+              : `No price history for ${r.symbol}`,
+            'notfound',
+          );
+        return got;
+      },
+    );
     bars = c.value.bars;
     if (intraday) interval = INTERVAL[c.value.file];
     if (!intraday && range !== 'MAX') {

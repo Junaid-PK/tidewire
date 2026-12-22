@@ -114,12 +114,12 @@ export async function getJSON(url, opts) {
 const cache = new Map();
 const MAX_ENTRIES = 800;
 
-/** cached(key, ttlMs, loader) -> { value, at, stale, error? }. Concurrent callers share one load.
+/** cached(key, ttlMs, loader) -> { value, at, stale, error? }. Concurrent callers share one load. ttlMs may be a function of the value.
  *  If the loader fails and an older value is under staleMs old, that value comes back with stale: true. */
 export async function cached(key, ttlMs, loader, { staleMs = 6 * 3600e3 } = {}) {
   let e = cache.get(key);
   const now = Date.now();
-  if (e?.has && now - e.at < ttlMs) {
+  if (e?.has && now - e.at < (typeof ttlMs === 'function' ? ttlMs(e.value) : ttlMs)) {
     cache.delete(key);
     cache.set(key, e);
     return { value: e.value, at: e.at, stale: false };

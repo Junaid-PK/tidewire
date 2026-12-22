@@ -168,6 +168,7 @@ test('a newer trade moves the last bar or opens the next; an older one is ignore
     l: 9,
     c: 9,
     v: 0,
+    no: 'v',
     x: 1,
   });
   assert.equal(I.withTrade(b, { price: 9, t: 0 }, MIN), b);
@@ -239,4 +240,10 @@ test('results in a year follow the calendar the closes come from', () => {
 test('mend widens a high or low that misses the close', () => {
   const [b] = I.mend([bar(1, 12, { o: 10, h: 11, l: 10.5 })]);
   assert.deepEqual([b.h, b.l, b.no], [12, 10, undefined]);
+});
+test('a bar opened by a quote has no volume yet, until it joins one that does', () => {
+  const live = I.withTrade([bar(0, 10)], { price: 11, t: MIN }, MIN);
+  assert.equal(live.at(-1).no, 'v');
+  assert.equal(I.group([live[1], bar(2 * MIN, 12)], 5 * MIN)[0].no, '');
+  assert.equal(I.group(live, 5 * MIN)[0].no, undefined);
 });

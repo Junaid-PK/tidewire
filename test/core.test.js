@@ -11,6 +11,9 @@ import {
   feedTime,
   barsAsOf,
   firstBars,
+  addDays,
+  catchUp,
+  getQuotes,
 } from '../server/routes/market.js';
 import * as fmt from '../public/js/core/fmt.js';
 import { indexCommands, parse } from '../public/js/core/commands.js';
@@ -321,4 +324,107 @@ test('a failing chart service is not read as a symbol without prices', async () 
   assert.equal(await ask({ '1D': unknown, '5D': unknown }), null, 'no such symbol');
   await assert.rejects(ask({ '1D': down, '5D': down }), { status: 502, code: 'upstream' });
   await assert.rejects(ask({ '1D': down, '5D': none }), { code: 'upstream' }, 'one failure is enough to be unsure');
+});
+
+test('bars that carry their arrival time are moved back to when they traded', () => {
+  const first = (display, zone, iso, feed = 'X') =>
+    new Date(
+      normalizeBars(
+        {
+          exchange: { display, timeZone: zone, offset: 0 },
+          priceBars: [{ close: '1', tradeTime: '20261222000000', tradeTimeinMills: Date.parse(iso) }],
+        },
+        '1D',
+        feed,
+      )[0].t,
+    )
+      .toISOString()
+      .slice(11, 16);
+  assert.equal(first('TOR', 'EST', '2026-12-22T14:45:00Z'), '14:30', 'Toronto opens at 09:30');
+  assert.equal(first('TYO', 'JST', '2026-12-22T06:45:00Z'), '06:30', 'Tokyo closes at 15:30');
+  assert.equal(first('KSC', 'JST', '2026-12-22T00:20:00Z'), '00:00', 'Seoul is 20 minutes late');
+  assert.equal(first('NSI', 'IST', '2026-12-22T04:00:00Z', 'TCS-IN'), '03:45');
+  assert.equal(first('NSI', 'IST', '2026-12-22T03:45:00Z', '.NSEI'), '03:45', 'the Nifty index is on time');
+  assert.equal(first('NYQ', 'EST', '2026-12-22T14:30:00Z'), '14:30');
+  const daily = { exchange: { display: 'TOR' }, priceBars: [{ close: '1', tradeTime: '20261222000000' }] };
+  assert.equal(normalizeBars(daily, 'daily')[0].t, Date.UTC(2026, 11, 22), 'dates never move');
+});
+
+test('a daily series that is a session behind gets the missing days', () => {
+  const d = (day, c) => ({ t: Date.UTC(2026, 11, day), c });
+  const long = [d(17, 328.73), d(18, 337.76)];
+  assert.deepEqual(addDays(long, [d(18, 337.76), d(21, 342.01)]), [...long, d(21, 342.01)]);
+  assert.equal(addDays(long, [d(18, 168.88), d(21, 171)]), long, 'a split: the two are not on one scale');
+  assert.equal(addDays(long, [d(21, 342.01)]), long, 'no shared day to compare');
+  assert.equal(addDays(long, undefined), long);
+});
+
+test('when the newest files fail, days seen earlier are kept and the gap is retried soon', async () => {
+  const d = (day, c) => ({ t: Date.UTC(2026, 11, day), c });
+  const long = () => ({ file: '6M', bars: [d(17, 5), d(18, 6)] }),
+    down = () => Promise.reject(new Error('503'));
+  const first = await catchUp(long(), 'ZZ', down);
+  assert.deepEqual([first.behind, first.bars.length], [true, 2]);
+  const month = await catchUp(long(), 'ZZ', async () => ({ file: '1M', bars: [d(18, 6), d(21, 7)] }));
+  assert.deepEqual([month.behind, month.bars.at(-1)], [false, d(21, 7)]);
+  const later = await catchUp(long(), 'ZZ', down);
+  assert.deepEqual([later.behind, later.bars.at(-1)], [false, d(21, 7)]);
+  await catchUp({ file: '1Y', bars: [d(18, 6), d(21, 7), d(22, 8)] }, 'ZZ', down);
+  assert.equal((await catchUp(long(), 'ZZ', down)).bars.at(-1).c, 8);
+  assert.equal(await catchUp(null, 'ZZ', down), null);
+});
+
+test('São Paulo opens at 10:00, whatever the feed says', () => {
+  const ex = {
+    display: 'SAO',
+    timeZone: 'BET',
+    offset: -3,
+    exchangeOpenTime: '11:00:00',
+    exchangeCloseTime: '18:00:00',
+  };
+  const at = (iso) => ({ close: '1', tradeTime: '20261222000000', tradeTimeinMills: Date.parse(iso) });
+  const bars = normalizeBars(
+    { exchange: ex, priceBars: [at('2026-12-22T13:16:00Z'), at('2026-12-22T21:40:00Z')] },
+    '1D',
+    'PETR4-BR',
+  );
+  assert.deepEqual(
+    bars.map((b) => !!b.x),
+    [false, true],
+    '10:01 is trading, 18:25 is after hours',
+  );
+});
+
+test('a failed quote request keeps the last good price and says the rest can be retried', async (t) => {
+  const real = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = real;
+  });
+  const raw = {
+    symbol: 'AAPL',
+    code: 0,
+    last: '342.79',
+    change: '+0.78',
+    type: 'STOCK',
+    last_time: '2026-12-22T10:08:39.000-0500',
+  };
+  globalThis.fetch = async (u) => {
+    const res = new Response(
+      JSON.stringify({ FormattedQuoteResult: { FormattedQuote: [raw, { symbol: 'NOPE', code: 1 }] } }),
+    );
+    Object.defineProperty(res, 'url', { value: String(u) });
+    return res;
+  };
+  const [a, none] = await getQuotes(['AAPL', 'NOPE']);
+  assert.equal(a.last, 342.79);
+  assert.equal(a.stale, undefined);
+  assert.deepEqual([none.error, none.retry], ['No quote for this symbol', undefined]);
+  globalThis.fetch = async () => {
+    throw new Error('offline');
+  };
+  const [b, c] = await getQuotes(['AAPL', 'MSFT']);
+  assert.deepEqual([b.last, b.stale, b.asOf], [342.79, true, '2026-12-22T10:08:39.000-05:00']);
+  assert.equal(c.retry, true);
+  assert.match(c.error, /Could not reach/);
+  assert.equal((await getQuotes(['KO']))[0].retry, true);
 });
